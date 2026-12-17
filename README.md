@@ -9,7 +9,7 @@ A single-screen, offline pregnancy and baby age tracker. All dialogs stay inside
 - Tap the trimester, size comparison or milestone for details. Add an appointment to see a separate countdown. The appointment is not an alarm.
 - Tap the due date to enter a clinician’s estimate, or **Change date** to correct the LMP. Both require confirmation.
 - **Baby arrived** switches to age since birth. The ring now tracks progress to the next monthly anniversary. Tap **Change date** to edit the birth date or return to pregnancy tracking.
-- Use the top controls to preview and save/share a PNG, cycle system/light/dark themes or open settings. Shared images can contain personal dates.
+- Use the top controls to share progress, cycle system/light/dark themes or open settings. **Share progress** renders a 2× PNG of the current tracker locally, including the selected counter, theme, dates and any visible appointment. Review it before sharing or saving. The preview dialog, update prompts and other apps are never captured.
 
 ## Dating and development
 

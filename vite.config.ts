@@ -26,19 +26,19 @@ export default defineConfig({
         theme_color: '#FBF7F0',
         icons: [
           {
-            src: 'icons/icon-192.png',
+            src: 'icons/since-bloom-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'icons/icon-512.png',
+            src: 'icons/since-bloom-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'icons/icon-maskable-512.png',
+            src: 'icons/since-bloom-maskable.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',

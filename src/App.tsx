@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Monitor, Moon, Settings2, Share2, Sun, Sprout } from 'lucide-react'
+import { Monitor, Moon, Settings2, Share2, Sun } from 'lucide-react'
 import { useUpdates } from './hooks/useUpdates'
 import { useToday } from './hooks/useToday'
 import { useTracker } from './hooks/useTracker'
@@ -46,7 +46,7 @@ export function App() {
       <div className="screen">
         <header>
           <div className="brand">
-            <Sprout size={26} strokeWidth={1.7} />
+            <img src="/icons/since-bloom.svg" alt="" width="30" height="30" />
             Since
           </div>
           {time && !data?.discreet && (
