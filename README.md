@@ -1,8 +1,28 @@
 # Since
 
-A private, single-screen pregnancy date PWA. A 6-digit `DDMMYY` code is the first day of the last menstrual period (LMP). It unlocks that day and shows how much time has passed since, counted in local calendar days.
+A single-screen, offline pregnancy and baby age tracker. All dialogs stay inside the same app window. There are no accounts, analytics or remote storage.
 
-Below that it shows the expected date of delivery and the days left. The due date follows Naegele's rule as used in Indian antenatal practice: LMP + 9 calendar months + 7 days. This lands 280–283 days after the LMP, depending on month lengths. Once the date passes, it counts days past due.
+## Using Since
+
+- Enter the first day of the last menstrual period (LMP) as `DDMMYY` or use the calendar. Existing six-digit dates are still recognised. This is a date, **not a PIN**.
+- Tap the number for days, weeks or calendar months. Tap the percentage or ring for time remaining. Calculations use local calendar days and refresh at midnight and when the app resumes.
+- Tap the trimester, size comparison or milestone for details. Add an appointment to see a separate countdown. The appointment is not an alarm.
+- Tap the due date to enter a clinician’s estimate, or **Change date** to correct the LMP. Both require confirmation.
+- **Baby arrived** switches to age since birth. The ring now tracks progress to the next monthly anniversary. Tap **Change date** to edit the birth date or return to pregnancy tracking.
+- Use the top controls to preview and save/share a PNG, cycle system/light/dark themes or open settings. Shared images can contain personal dates.
+
+## Dating and development
+
+The default estimate is LMP + 9 calendar months + 7 days (280–283 days, depending on month lengths). The countdown continues as days past due. A clinician-adjusted date defines 40 weeks exactly and recalculates gestational age and milestones without overwriting the LMP. Trimester boundaries are 14 and 28 completed weeks.
+
+Weekly notes and approximate size comparisons are illustrative, not measurements, diagnoses or medically reviewed guidance. For more information see the [NHS pregnancy week-by-week guide](https://www.nhs.uk/start-for-life/pregnancy/week-by-week-guide-to-pregnancy/). Follow your care team’s dating and medical advice.
+
+## Privacy and device features
+
+- Dates are stored in this browser’s local storage. Clearing site data loses them. **Settings → Privacy lock** replaces the plaintext record with AES-256-GCM ciphertext using a PIN-derived key (PBKDF2-SHA256, random salt, 600,000 iterations, fresh IV per save). A long unique PIN is preferable; short PINs are vulnerable to offline guessing. There is no recovery except resetting the data.
+- With a PIN, leaving the app locks it. Screen concealment when hidden is best effort; an OS can still capture previews. Discreet mode hides sensitive labels, badge and sharing on the main view, but is not a lock. Theme and reminder preferences are stored separately without encryption.
+- Weekly notifications are opt-in. The production service worker stores a timestamp and shows a generic reminder after seven days when the app opens, resumes or reaches local midnight. Browsers supporting Periodic Background Sync may also deliver reminders while closed; timing and delivery are not guaranteed. No push server is used.
+- App icon badges, wake lock, file sharing, and focusing an existing installed window depend on browser and OS support. Badges show completed weeks when enabled; locking clears the badge. Image download is available without native sharing.
 
 ## Run
 

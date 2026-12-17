@@ -12,11 +12,12 @@ export default defineConfig({
         name: 'Since',
         short_name: 'Since',
         display: 'standalone',
+        launch_handler: { client_mode: 'focus-existing' },
         orientation: 'portrait',
         start_url: '/',
         scope: '/',
-        background_color: '#F7F3EE',
-        theme_color: '#F7F3EE',
+        background_color: '#FBF7F0',
+        theme_color: '#FBF7F0',
         icons: [
           {
             src: 'icons/icon-192.png',
@@ -39,6 +40,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        importScripts: ['/reminders.js'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,webmanifest}'],
         navigateFallback: '/index.html',
       },
