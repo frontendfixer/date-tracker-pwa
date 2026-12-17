@@ -694,3 +694,44 @@ dialog {
     padding: 0.18rem 0.45rem;
   }
 }
+
+.updates {
+  padding: 1rem;
+  background: var(--bg);
+  border-radius: 1rem;
+  strong {
+    font-size: 0.84rem;
+  }
+  button {
+    color: var(--accent);
+  }
+}
+.update-banner {
+  position: fixed;
+  z-index: 2;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 2rem), 25rem);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 40px #28121b30;
+  border-radius: 1.35rem;
+  padding: 1.1rem;
+  text-align: center;
+  div {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 0.7rem;
+  }
+  .primary {
+    width: auto;
+    padding-inline: 1.3rem;
+    min-height: 44px;
+  }
+}
+// Don't cover an in-progress PIN or date entry.
+.screen:has(.welcome input:focus) .update-banner {
+  display: none;
+}

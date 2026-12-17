@@ -48,6 +48,14 @@ pnpm preview
 
 The build emits a service worker and a web manifest. After the first load the app works offline.
 
+## Updating an installed app
+
+Keep the same HTTPS origin across deployments. The production app checks on launch, when it regains focus or visibility, after reconnection, and every 30 minutes while visible. **Settings → Check for updates** shows the installed version, UTC build time and the most recent successful check in this session. The development server doesn't install a worker.
+
+**Update now** activates the downloaded release and reloads the app. **Later** dismisses the banner for this session; the update is still available in Settings. Closing every app window and browser tab for the site also lets a waiting worker activate. The prompt stays out of edit dialogs. Saved dates and PIN protection survive reloads; unsaved edits do not.
+
+Older versions didn't send the activation message. A one-time service worker bridge lets those installations transition automatically when their browser fetches the new worker. If an old installation is stuck, close all app windows and browser tabs for this site and reopen while online. **Don't clear site data or uninstall the app** to force an update.
+
 ## Deploy on Railway
 
 The repo includes a multi-stage `Dockerfile` (Node build, then Caddy serving `dist`). Railway detects it automatically.
