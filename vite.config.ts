@@ -1,12 +1,18 @@
+import pkg from './package.json' with { type: 'json' }
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  define: {
+    __APP_BUILD__: JSON.stringify(
+      `${pkg.version} · ${new Date().toISOString().slice(0, 19).replace('T', ' ')} UTC`,
+    ),
+  },
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       injectRegister: false,
       manifest: {
         name: 'Since',
@@ -40,7 +46,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        importScripts: ['/reminders.js'],
+        clientsClaim: true,
+        skipWaiting: false,
+        importScripts: ['/update-bridge.js', '/reminders.js'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,webmanifest}'],
         navigateFallback: '/index.html',
       },

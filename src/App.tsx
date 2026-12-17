@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Monitor, Moon, Settings2, Share2, Sun, Sprout } from 'lucide-react'
+import { useUpdates } from './hooks/useUpdates'
 import { useToday } from './hooks/useToday'
 import { useTracker } from './hooks/useTracker'
 import { useDevice } from './hooks/useDevice'
@@ -11,6 +12,7 @@ import { Sheet } from './components/Sheet'
 
 export function App() {
   const today = useToday()
+  const updates = useUpdates()
   const store = useTracker()
   const data = store.data
   const time = data && timeline(data, today)
@@ -82,6 +84,7 @@ export function App() {
                 data={data}
                 time={time}
                 device={device}
+                updates={updates}
                 erase={erase}
               />
             )}
@@ -93,6 +96,19 @@ export function App() {
             today={today}
             reset={() => setReset(true)}
           />
+        )}
+        {updates.ready && !updates.dismissed && !panel && !reset && !store.busy && (
+          <aside className="update-banner" aria-label="App update">
+            <strong role="status">{updates.status || 'A new version is ready'}</strong>
+            <div>
+              <button disabled={updates.applying} onClick={updates.later}>
+                Later
+              </button>
+              <button className="primary" disabled={updates.applying} onClick={updates.apply}>
+                {updates.applying ? 'Updating…' : 'Update now'}
+              </button>
+            </div>
+          </aside>
         )}
         {store.error && !(panel && data) && <p role="alert">{store.error}</p>}
         {reset && (

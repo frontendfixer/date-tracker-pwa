@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { addDays, differenceInCalendarDays, format, parseISO, subDays } from 'date-fns'
-import { Bell, ChevronRight, EyeOff, Hash, LockKeyhole, Sun } from 'lucide-react'
+import { RefreshCw, Bell, ChevronRight, EyeOff, Hash, LockKeyhole, Sun } from 'lucide-react'
 import { dueDate } from '../lib/due'
 import { distance, fullDate, iso, type Timeline, type Tracker } from '../lib/timeline'
 import { weekly } from '../lib/weekly'
 import type { Store } from '../hooks/useTracker'
+import type { Updates } from '../hooks/useUpdates'
 import type { Device } from '../hooks/useDevice'
 import { Share } from './Share'
 import { Sheet } from './Sheet'
@@ -30,6 +31,7 @@ type Props = {
   data: Tracker
   time: Timeline
   device: Device
+  updates: Updates
   erase: () => void
 }
 
@@ -125,7 +127,7 @@ export function Panels(props: Props) {
   )
 }
 
-function Settings({ data, store, device, show }: Props) {
+function Settings({ data, store, device, updates, show }: Props) {
   return (
     <>
       <div className="rows">
@@ -193,6 +195,40 @@ function Settings({ data, store, device, show }: Props) {
         Reminders run when you open Since or while it’s active. Background delivery depends on your browser
         and isn’t guaranteed.
       </small>
+      <section className="updates" aria-label="Application updates">
+        <strong>Since {__APP_BUILD__}</strong>
+        <button
+          className="row"
+          disabled={
+            updates.checking ||
+            updates.applying ||
+            store.busy ||
+            !import.meta.env.PROD ||
+            !('serviceWorker' in navigator)
+          }
+          onClick={updates.ready ? updates.apply : updates.check}
+        >
+          <RefreshCw />
+          <span>
+            {updates.applying
+              ? 'Updating…'
+              : updates.ready
+                ? 'Update now'
+                : updates.checking
+                  ? 'Checking…'
+                  : 'Check for updates'}
+          </span>
+        </button>
+        <small role="status">
+          {updates.status ||
+            (updates.ready
+              ? 'A new version is ready.'
+              : !updates.checking && updates.checked
+                ? 'You’re up to date.'
+                : '')}
+        </small>
+        {updates.checked && <small>Last checked: {updates.checked.toLocaleString()}</small>}
+      </section>
       {store.sealed && (
         <button
           className="primary"
