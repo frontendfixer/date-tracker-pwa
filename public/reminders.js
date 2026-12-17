@@ -10,7 +10,7 @@ async function reminders(action) {
     if (!previous || Date.now() - Number(await previous.text()) < week) return
     await self.registration.showNotification('Since', {
       body: 'Your weekly check-in is ready.',
-      icon: '/icons/icon-192.png',
+      icon: '/icons/since-bloom-192.png',
       tag,
     })
   }

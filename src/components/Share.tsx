@@ -1,81 +1,86 @@
 import { useEffect, useState } from 'react'
 import { Download, Share2 } from 'lucide-react'
-import { dayCount, fullDate, type Timeline } from '../lib/timeline'
-import { formatQuantity } from '../lib/format'
+import type { Timeline } from '../lib/timeline'
 
-async function makeCard({ age, baby, due, today }: Timeline): Promise<Blob> {
-  await document.fonts.ready
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 1080
-  const ctx = canvas.getContext('2d')!
-  const gradient = ctx.createLinearGradient(0, 0, 1080, 1080)
-  gradient.addColorStop(0, '#ffeddc')
-  gradient.addColorStop(1, '#f2dcd8')
-  ctx.fillStyle = gradient
-  ctx.fillRect(0, 0, 1080, 1080)
-  ctx.beginPath()
-  ctx.arc(540, 540, 466, 0, 2 * Math.PI)
-  ctx.fillStyle = '#fffaf3'
-  ctx.fill()
-  ctx.strokeStyle = '#c27b79'
-  ctx.lineWidth = 6
-  ctx.stroke()
-  ctx.textAlign = 'center'
-  ctx.fillStyle = '#854251'
-  ctx.font = '500 46px "Fraunces Variable", serif'
-  ctx.fillText('✧  Since  ✧', 540, 250)
-  ctx.font = '600 210px "Fraunces Variable", serif'
-  ctx.fillText(String(age.days), 540, 495, 790)
-  ctx.font = '500 52px "Fraunces Variable", serif'
-  ctx.fillText(`${age.days === 1 ? 'day' : 'days'} ${baby ? 'old' : 'along'}`, 540, 571)
-  ctx.fillStyle = '#492f37'
-  ctx.font = '500 38px "Inter Variable", sans-serif'
-  ctx.fillText(`${formatQuantity(age.weeks, 'week')} · ${dayCount(age.weekRemainderDays)}`, 540, 692)
-  ctx.font = '400 32px "Inter Variable", sans-serif'
-  ctx.fillText(baby ? fullDate(today) : `Due ${fullDate(due)}`, 540, 790)
-  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject())))
+// Capture only the live tracker, never the device screen, dialog or lock screen.
+async function captureTracker() {
+  const screen = document.querySelector<HTMLElement>('.stage > .screen')
+  const tracker = screen?.querySelector('.reveal')
+  if (!screen || !tracker) throw new Error('No tracker to capture')
+
+  const arc = tracker.querySelector('.arc')
+  const animations = [...tracker.getAnimations(), ...(arc?.getAnimations() ?? [])]
+  const [{ domToBlob }] = await Promise.all([
+    import('modern-screenshot'),
+    document.fonts.ready,
+    Promise.allSettled(animations.map((animation) => animation.finished)),
+  ])
+  if (!tracker.isConnected || document.hidden) throw new Error('Tracker is no longer visible')
+  const stage = getComputedStyle(screen.parentElement!)
+  return domToBlob(screen, {
+    scale: 2,
+    maximumCanvasSize: 4096,
+    backgroundColor: stage.backgroundColor,
+    style: { background: stage.background },
+    filter: (node) =>
+      node.parentElement !== screen || (node instanceof Element && node.matches('header, .reveal')),
+    onCloneNode(clone) {
+      // CountUp exposes the final value immediately, even mid-animation.
+      if (!(clone instanceof HTMLElement)) return
+      const figure = clone.querySelector('.figure')
+      const final = clone.querySelector('.total .sr-only')?.textContent
+      if (figure && final) figure.textContent = final
+    },
+  })
 }
 
 export function Share({ time }: { time: Timeline }) {
-  const [card, setCard] = useState<{ file: File; url: string }>()
+  const [capture, setCapture] = useState<{ file: File; url: string }>()
   const [error, setError] = useState('')
   useEffect(() => {
     let active = true
     let url: string
-    makeCard(time)
+    setCapture(undefined)
+    setError('')
+    captureTracker()
       .then((blob) => {
         if (!active) return
         url = URL.createObjectURL(blob)
-        setCard({ file: new File([blob], 'since.png', { type: 'image/png' }), url })
+        setCapture({ file: new File([blob], 'since.png', { type: 'image/png' }), url })
       })
-      .catch(() => setError('Unable to create this image.'))
+      .catch(() => {
+        if (active) setError('Could not capture the tracker. Close this preview and try again.')
+      })
     return () => {
       active = false
       if (url) URL.revokeObjectURL(url)
     }
   }, [time.today])
-  async function share() {
+
+  async function share(file: File) {
     try {
-      await navigator.share({ files: [card!.file] })
+      await navigator.share({ files: [file] })
     } catch (e) {
-      if (!(e instanceof DOMException && e.name === 'AbortError')) setError('Try saving the image instead.')
+      if (!(e instanceof DOMException && e.name === 'AbortError'))
+        setError('Try saving the screenshot instead.')
     }
   }
   return (
     <>
-      {card && (
+      {!capture && !error && <p role="status">Preparing screenshot…</p>}
+      {capture && (
         <>
-          <img className="preview" src={card.url} alt="Preview of your progress card" />
-          <p>Only the details shown above will be shared.</p>
-          {navigator.canShare?.({ files: [card.file] }) && (
-            <button className="primary" onClick={share}>
+          <img className="preview" src={capture.url} alt="Screenshot of your tracker" />
+          <p>Check the preview before sharing. It includes the dates and appointments on your screen.</p>
+          {navigator.canShare?.({ files: [capture.file] }) && (
+            <button className="primary" onClick={() => share(capture.file)}>
               <Share2 />
-              Share image
+              Share screenshot
             </button>
           )}
-          <a href={card.url} download="since.png">
+          <a href={capture.url} download="since.png">
             <Download />
-            Save image
+            Save screenshot
           </a>
         </>
       )}
