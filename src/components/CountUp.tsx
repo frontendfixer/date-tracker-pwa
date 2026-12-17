@@ -26,7 +26,7 @@ export function CountUp({ value, className, delay = 0 }: CountUpProps) {
       count.set(value)
       return
     }
-    const controls = animate(count, value, { duration: 3.2, delay, ease: easeOutExpo })
+    const controls = animate(count, value, { duration: 0.7, delay, ease: easeOutExpo })
     return () => controls.stop()
   }, [count, value, delay, reduce])
 

@@ -1,70 +1,110 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { Monitor, Moon, Settings2, Share2, Sun, Sprout } from 'lucide-react'
+import { useToday } from './hooks/useToday'
+import { useTracker } from './hooks/useTracker'
+import { useDevice } from './hooks/useDevice'
+import { timeline } from './lib/timeline'
 import { Passcode } from './components/Passcode'
 import { Reveal } from './components/Reveal'
-import { useStoredCode } from './hooks/useStoredCode'
-import { useToday } from './hooks/useToday'
-import { parseDateCode } from './lib/dateCode'
-import { EASE_OUT } from './lib/motion'
+import { Panels, type Panel } from './components/Panels'
+import { Sheet } from './components/Sheet'
 
 export function App() {
-  const reduce = useReducedMotion() === true
   const today = useToday()
-  const { code, save, clear } = useStoredCode()
-
+  const store = useTracker()
+  const data = store.data
+  const time = data && timeline(data, today)
+  const badge = data?.badge && !data.discreet && time ? time.age.weeks : undefined
+  const device = useDevice(today, badge)
+  const [panel, setPanel] = useState<Panel>()
+  const [reset, setReset] = useState(false)
   useEffect(() => {
-    if (code && !parseDateCode(code, today)) clear()
-  }, [code, today, clear])
-
-  const from = code ? parseDateCode(code, today) : null
-
+    if (!data) setPanel(undefined)
+    else setReset(false)
+  }, [data])
+  const Theme = device.theme === 'Dark' ? Moon : device.theme === 'Light' ? Sun : Monitor
+  function show(next?: Panel) {
+    if (next) navigator.vibrate?.(8)
+    device.setNotice('')
+    if (store.sealed) store.dismiss()
+    setPanel(next)
+  }
+  function erase() {
+    void device.notifications(false)
+    device.setAwake(false)
+    store.clear()
+    setReset(false)
+    setPanel(undefined)
+  }
   return (
-    <main className="stage">
-      <AnimatePresence initial={false}>
-        {from ? (
-          <motion.div
-            key="unlocked"
-            className="screen"
-            initial={{ opacity: 1 }}
-            animate={{ opacity: 1 }}
-            exit={
-              reduce
-                ? { opacity: 0, transition: { duration: 0.2 } }
-                : {
-                    opacity: 0,
-                    y: -12,
-                    filter: 'blur(4px)',
-                    transition: { duration: 0.28, ease: EASE_OUT },
-                  }
-            }
+    <main
+      className="stage"
+      data-season={!data?.discreet && time ? (time.baby ? 'baby' : time.trimester) : ''}
+    >
+      <div className="screen">
+        <header>
+          <div className="brand">
+            <Sprout size={26} strokeWidth={1.7} />
+            Since
+          </div>
+          {time && !data?.discreet && (
+            <button aria-label="Share progress" onClick={() => show('Share progress')}>
+              <Share2 />
+            </button>
+          )}
+          <button
+            onClick={device.cycle}
+            aria-label={`Theme: ${device.theme}. Switch theme`}
+            title={`Theme: ${device.theme}`}
           >
-            <Reveal from={from} today={today} onChangeDate={clear} />
-          </motion.div>
+            <Theme />
+          </button>
+          {time && (
+            <button aria-label="Settings" onClick={() => show('Settings')}>
+              <Settings2 />
+            </button>
+          )}
+        </header>
+        {time && data ? (
+          <>
+            <Reveal
+              key={`${data.code}-${data.birth}-${data.due}-${data.discreet}`}
+              data={data}
+              time={time}
+              show={show}
+            />
+            {panel && (
+              <Panels
+                key={panel}
+                panel={panel}
+                show={show}
+                store={store}
+                data={data}
+                time={time}
+                device={device}
+                erase={erase}
+              />
+            )}
+          </>
         ) : (
-          <motion.div
-            key="locked"
-            className="screen"
-            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-              transition: { duration: reduce ? 0.2 : 0.45, ease: EASE_OUT, delay: reduce ? 0 : 0.1 },
-            }}
-            exit={
-              reduce
-                ? { opacity: 0, transition: { duration: 0.2 } }
-                : {
-                    opacity: 0,
-                    scale: 1.08,
-                    filter: 'blur(8px)',
-                    transition: { duration: 0.36, ease: EASE_OUT },
-                  }
-            }
-          >
-            <Passcode today={today} onUnlock={save} />
-          </motion.div>
+          <Passcode
+            key={store.sealed ? 'pin' : 'date'}
+            store={store}
+            today={today}
+            reset={() => setReset(true)}
+          />
         )}
-      </AnimatePresence>
+        {store.error && !(panel && data) && <p role="alert">{store.error}</p>}
+        {reset && (
+          <Sheet title="Reset Since?" close={() => setReset(false)}>
+            <p>This permanently deletes all saved dates and your PIN. There is no recovery.</p>
+            <button className="danger" onClick={erase}>
+              Delete all data
+            </button>
+            <button onClick={() => setReset(false)}>Cancel</button>
+          </Sheet>
+        )}
+      </div>
     </main>
   )
 }

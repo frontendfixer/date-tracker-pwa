@@ -1,0 +1,53 @@
+// Completed weeks of pregnancy, not weeks since conception. Illustrative comparisons,
+// not biometric measurements. Reference: NHS Start for Life, week-by-week guide.
+const growth: [string, string][] = [
+  ['', 'Pregnancy weeks are counted from the first day of your last period.'],
+  ['', 'Your body is preparing for ovulation. Conception usually hasn’t happened yet.'],
+  ['', 'Ovulation often happens around now, though timing varies.'],
+  ['', 'After fertilisation, a tiny cluster of cells travels towards the uterus.'],
+  ['a poppy seed', 'The early embryo is settling into the lining of the uterus.'],
+  ['a sesame seed', 'The beginnings of the brain and spinal cord are taking shape.'],
+  ['a lentil', 'Tiny buds that will become arms and legs begin to appear.'],
+  ['a blueberry', 'The brain is growing quickly and the face is taking shape.'],
+  ['a raspberry', 'The beginnings of fingers and toes are forming.'],
+  ['a cherry', 'Elbows and knees are starting to take shape.'],
+  ['a strawberry', 'The outer ears are becoming more distinct.'],
+  ['a fig', 'Fingers and toes are separating and tiny nails are beginning to form.'],
+  ['a lime', 'The skeleton is beginning to harden into bone.'],
+  ['a plum', 'Small movements are happening, usually too gentle to feel yet.'],
+  ['a lemon', 'Your baby can practise swallowing small amounts of amniotic fluid.'],
+  ['an apple', 'The eyes are developing, with the eyelids still closed.'],
+  ['an avocado', 'Facial muscles are developing and can make tiny expressions.'],
+  ['a pear', 'Fat is beginning to build up under the skin.'],
+  ['a pepper', 'Hearing is developing, including sensitivity to sounds inside your body.'],
+  ['a mango', 'A protective waxy layer called vernix begins to cover the skin.'],
+  ['a banana', 'Fine, soft hair called lanugo covers much of the body.'],
+  ['a carrot', 'Your baby is practising sucking and swallowing.'],
+  ['a papaya', 'Eyebrows are taking shape and the sense of touch is developing.'],
+  ['a grapefruit', 'The lungs are developing and your baby practises breathing movements.'],
+  ['an ear of corn', 'Branches of the airways continue forming inside the lungs.'],
+  ['a swede', 'Your baby may respond to familiar sounds with movement.'],
+  ['a courgette', 'The eyelids are beginning to open.'],
+  ['a cauliflower', 'Cycles of sleep and wakefulness are becoming more distinct.'],
+  ['an aubergine', 'Your baby can blink, and the brain continues to grow quickly.'],
+  ['a squash', 'Muscles are growing and bones continue to strengthen.'],
+  ['a cabbage', 'The surface of the brain is developing more folds.'],
+  ['a coconut', 'Your baby is building up stores of fat under the skin.'],
+  ['a pineapple', 'Fingernails and toenails are growing towards the tips.'],
+  ['a honeydew melon', 'The skull bones remain flexible to allow for birth.'],
+  ['a cantaloupe', 'The lungs continue to mature and the skin is getting smoother.'],
+  ['a winter melon', 'Fat stores are growing to help regulate temperature after birth.'],
+  ['a large papaya', 'Much of the fine hair covering the skin is disappearing.'],
+  ['a bunch of chard', 'Your baby continues to practise breathing and sucking.'],
+  ['a small pumpkin', 'The brain and lungs are still maturing.'],
+  ['a small watermelon', 'Fat under the skin helps keep your baby warm after birth.'],
+  ['a watermelon', 'The due date is an estimate. Your care team can guide you through the next steps.'],
+]
+
+export function weekly(week: number) {
+  const [size, note] = growth[week] ?? [
+    '',
+    'Ask your care team about your individual plan beyond the due date.',
+  ]
+  return { size, note }
+}
